@@ -10,12 +10,15 @@ directly in the Jarvis HUD.
 The shortcut points at the `clearroute-jxav` production deployment:
 
 ```
-https://clearroute-jxav-clear-route-5e6bb6db.vercel.app
+https://clearroute-jxav.vercel.app
 ```
 
 This is the installer's built-in default, so you can run it with no arguments.
-Vercel SSO (Deployment Protection) is off for this project, so the page loads
-without a Vercel login prompt.
+This is the project's **primary** domain, which loads without a Vercel login
+prompt. Vercel Deployment Protection is set to "all except custom domains" on
+this project, which gates the long per-deployment `*.vercel.app` aliases (e.g.
+`clearroute-jxav-clear-route-5e6bb6db.vercel.app`) behind a Vercel login — so
+use the primary domain above, not a deployment alias.
 
 To use a nicer address instead, add a custom domain to `clearroute-jxav`
 (Vercel → project → Settings → Domains) and pass it with `-Url`
@@ -62,7 +65,7 @@ Create an app-mode shortcut with Chrome/Edge:
 # one-liner that makes a clickable .command on the Desktop
 cat > ~/Desktop/Jarvis.command <<'EOF'
 #!/bin/bash
-open -na "Google Chrome" --args --app="https://clearroute-jxav-clear-route-5e6bb6db.vercel.app?jarvis"
+open -na "Google Chrome" --args --app="https://clearroute-jxav.vercel.app?jarvis"
 EOF
 chmod +x ~/Desktop/Jarvis.command
 ```
@@ -80,7 +83,7 @@ Save as `~/.local/share/applications/jarvis.desktop` (and/or copy to
 Type=Application
 Name=Jarvis
 Comment=Launch the Jarvis assistant orb
-Exec=google-chrome --app=https://clearroute-jxav-clear-route-5e6bb6db.vercel.app?jarvis
+Exec=google-chrome --app=https://clearroute-jxav.vercel.app?jarvis
 Icon=utilities-terminal
 Terminal=false
 Categories=Utility;
