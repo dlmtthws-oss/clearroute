@@ -1,37 +1,124 @@
-# Standalone Jarvis orb — desktop launcher
+# ClearRoute — standalone desktop launchers
 
-Open Jarvis as its own frameless window straight to the orb, from a desktop
-shortcut — no app install, no browser chrome. It opens the deployed Jarvis app
-(the `clearroute-jxav` project) with the app's `?jarvis` deep link, which lands
-directly in the Jarvis HUD.
+Run ClearRoute as its own frameless window — no browser chrome, no heavy
+install. This folder has two launchers:
+
+- **ClearRoute app** (`Install-ClearRoute.ps1`) — the full management app,
+  standalone.
+- **Jarvis orb** (`Install-JarvisOrb.ps1`) — opens straight to the Jarvis HUD
+  via the app's `?jarvis` deep link.
+
+Both open the deployed `clearroute-jxav` app in a chromeless window and share
+the same sign-in.
 
 ## Reachable URL
 
-The shortcut points at the `clearroute-jxav` production deployment:
+Both launchers point at the `clearroute-jxav` production deployment:
 
 ```
 https://clearroute-jxav.vercel.app
 ```
 
-This is the installer's built-in default, so you can run it with no arguments.
-This is the project's **primary** domain, which loads without a Vercel login
-prompt. Vercel Deployment Protection is set to "all except custom domains" on
-this project, which gates the long per-deployment `*.vercel.app` aliases (e.g.
-`clearroute-jxav-clear-route-5e6bb6db.vercel.app`) behind a Vercel login — so
-use the primary domain above, not a deployment alias.
+This is the built-in default, so you can run either installer with no
+arguments. It's the project's **primary** domain, which loads without a Vercel
+login prompt. Vercel Deployment Protection is set to "all except custom
+domains" on this project, which gates the long per-deployment `*.vercel.app`
+aliases (e.g. `clearroute-jxav-clear-route-5e6bb6db.vercel.app`) behind a
+Vercel login — so use the primary domain above, not a deployment alias.
 
 To use a nicer address instead, add a custom domain to `clearroute-jxav`
 (Vercel → project → Settings → Domains) and pass it with `-Url`
-(e.g. `-Url "https://jarvis.yourdomain"`).
+(e.g. `-Url "https://app.yourdomain"`).
 
-Either way you'll sign in **once** to the Jarvis account (the
-jarvis-control-plane auth user) in the window; the session persists after that.
+Either way you'll sign in **once** in the window; the session persists after
+that.
 
-> The orb only renders for a signed-in, non-worker user — that's by design.
+---
+
+# Full ClearRoute app (standalone)
+
+## Easiest: install from the browser (any OS)
+
+ClearRoute ships a PWA manifest (`public/manifest.json`, `display: standalone`,
+full icon set), so it installs as a real OS-level app:
+
+1. Open <https://clearroute-jxav.vercel.app> in **Edge** or **Chrome**.
+2. Click the **install icon** in the address bar (or ⋮ menu →
+   **Apps / Install ClearRoute…** / **Install this site as an app**).
+3. ClearRoute now has its own window, Desktop/Start-menu/Dock icon, and runs
+   with no browser chrome. Uninstall it the same way (⋮ inside the app window →
+   Uninstall).
+
+This is the most "native" option and needs nothing from this folder.
+
+## Windows (one-click installer)
+
+The script is the equivalent of the browser install — it drops a Desktop
+shortcut **and** a Start Menu entry that open the app in a chromeless window.
+Run in **Windows PowerShell** (not WSL), from this folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\windows\Install-ClearRoute.ps1
+```
+
+Options:
+
+- `-Url` — override the built-in production URL (e.g. a custom domain).
+- `-Name` — shortcut name (default `ClearRoute`).
+- `-IconPath` — path to a `.ico` for the icon (optional). If omitted, the
+  bundled `clearroute.ico` (next to the script) is used; if that isn't present
+  either, it falls back to the browser icon.
+
+`clearroute.ico` is built from the app's own PNG icons (`public/icons/`). It
+creates `ClearRoute.lnk` on your Desktop and in the Start Menu. Re-run anytime
+to change the URL or icon.
+
+From WSL you can launch PowerShell without leaving the terminal:
+
+```bash
+powershell.exe -ExecutionPolicy Bypass -File "$(wslpath -w ./windows/Install-ClearRoute.ps1)"
+```
+
+## macOS
+
+Prefer the browser install above. Or make a clickable `.command`:
+
+```bash
+cat > ~/Desktop/ClearRoute.command <<'EOF'
+#!/bin/bash
+open -na "Google Chrome" --args --app="https://clearroute-jxav.vercel.app"
+EOF
+chmod +x ~/Desktop/ClearRoute.command
+```
+
+## Linux
+
+Prefer the browser install above. Or save as
+`~/.local/share/applications/clearroute.desktop` (and/or copy to `~/Desktop/`):
+
+```ini
+[Desktop Entry]
+Type=Application
+Name=ClearRoute
+Comment=Launch the ClearRoute app
+Exec=google-chrome --app=https://clearroute-jxav.vercel.app
+Icon=utilities-terminal
+Terminal=false
+Categories=Utility;
+```
+
+```bash
+chmod +x ~/.local/share/applications/clearroute.desktop
+```
+
+---
+
+# Jarvis orb
+
+Same idea, but the shortcut opens straight to the Jarvis HUD via the `?jarvis`
+deep link.
 
 ## Windows
-
-Run in **Windows PowerShell** (not WSL), from this folder:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\windows\Install-JarvisOrb.ps1
@@ -51,7 +138,7 @@ re-run it to regenerate or tweak the orb. `jarvis-orb-preview.png` shows it.
 It creates `Jarvis.lnk` on your Desktop that opens Edge (or Chrome) in app mode
 at `…?jarvis`. Re-run anytime to change the URL or icon.
 
-From WSL you can launch PowerShell without leaving the terminal:
+From WSL:
 
 ```bash
 powershell.exe -ExecutionPolicy Bypass -File "$(wslpath -w ./windows/Install-JarvisOrb.ps1)"
@@ -59,10 +146,7 @@ powershell.exe -ExecutionPolicy Bypass -File "$(wslpath -w ./windows/Install-Jar
 
 ## macOS
 
-Create an app-mode shortcut with Chrome/Edge:
-
 ```bash
-# one-liner that makes a clickable .command on the Desktop
 cat > ~/Desktop/Jarvis.command <<'EOF'
 #!/bin/bash
 open -na "Google Chrome" --args --app="https://clearroute-jxav.vercel.app?jarvis"
@@ -70,13 +154,9 @@ EOF
 chmod +x ~/Desktop/Jarvis.command
 ```
 
-(Or use Chrome → ⋮ → Cast, save, and share… → **Create shortcut…**, tick "Open
-as window", after visiting the URL with `?jarvis`.)
-
 ## Linux
 
-Save as `~/.local/share/applications/jarvis.desktop` (and/or copy to
-`~/Desktop/`), then mark it executable:
+Save as `~/.local/share/applications/jarvis.desktop`:
 
 ```ini
 [Desktop Entry]
@@ -93,9 +173,11 @@ Categories=Utility;
 chmod +x ~/.local/share/applications/jarvis.desktop
 ```
 
+> The orb only renders for a signed-in, non-worker user — that's by design.
+
 ## How the deep link works
 
 `src/components/Jarvis.js` opens the HUD automatically when the page loads with
 `?jarvis` in the query string (or `#jarvis` in the hash), and `⌘/Ctrl+Shift+J`
 toggles it once open. So any shortcut that points a browser at
-`<jarvis-url>?jarvis` lands straight in the orb.
+`<url>?jarvis` lands straight in the orb; the plain `<url>` opens the full app.
