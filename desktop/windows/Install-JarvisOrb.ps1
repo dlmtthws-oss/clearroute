@@ -25,9 +25,12 @@
 [CmdletBinding()]
 param(
     # The reachable URL of the Jarvis app (clearroute-jxav). Defaults to the
-    # production deployment (Vercel SSO is off, so it loads without a login
-    # prompt). Pass -Url to override, e.g. once you add a custom domain.
-    [string]$Url = "https://clearroute-jxav-clear-route-5e6bb6db.vercel.app",
+    # project's primary domain, which loads without a Vercel login prompt.
+    # (Vercel Deployment Protection is set to "all except custom domains", so
+    # the long per-deployment *.vercel.app aliases are gated behind a login,
+    # but this primary domain is not.) Pass -Url to override, e.g. once you
+    # add a custom domain.
+    [string]$Url = "https://clearroute-jxav.vercel.app",
 
     # Shortcut name (becomes "<Name>.lnk" on the Desktop).
     [string]$Name = "Jarvis",
