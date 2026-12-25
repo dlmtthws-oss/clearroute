@@ -198,23 +198,6 @@ export default function Login({ onLogin }) {
           </div>
         )}
 
-        <div className="mt-6 p-4 rounded-lg" style={{background: '#f8fafc'}}>
-          <p className="text-xs text-gray-500 text-center mb-3">Quick Demo Login</p>
-          <div className="space-y-2">
-            <button
-              onClick={() => onLogin({ id: 'admin-1', email: 'admin@clearroute.co.uk', name: 'Admin User', is_admin: true, role: 'admin', full_name: 'Admin User' })}
-              className="btn btn-secondary w-full"
-            >
-              Continue as Admin
-            </button>
-            <button
-              onClick={() => onLogin({ id: 'manager-1', email: 'manager@clearroute.co.uk', name: 'Manager User', is_admin: true, role: 'manager', full_name: 'Manager User' })}
-              className="btn btn-secondary w-full"
-            >
-              Continue as Manager
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   )

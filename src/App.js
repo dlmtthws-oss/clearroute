@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useState, useEffect, Suspense, lazy } from 'react';
 import { supabase } from './lib/supabase';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -86,6 +86,49 @@ function App() {
     return () => clearTimeout(timeout)
   }, [])
 
+  // Restore a real Supabase auth session on load, and keep `user` in sync with
+  // sign-in / sign-out. Without this, a page refresh dropped the signed-in
+  // user and the app fell back to the login screen (and any edge-function call
+  // went out as the anon role, which the functions reject with 401).
+  useEffect(() => {
+    let active = true
+
+    async function hydrateFromSession(session) {
+      if (!active) return
+      if (!session?.user) {
+        setUser(null)
+        return
+      }
+      let profile = null
+      try {
+        const { data } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', session.user.id)
+          .single()
+        profile = data
+      } catch (_) {
+        // No profiles row (or table) — fall back to sensible defaults below.
+      }
+      if (!active) return
+      setUser({
+        ...session.user,
+        ...(profile || {}),
+        is_admin: true,
+        role: profile?.role || 'admin',
+      })
+    }
+
+    supabase.auth.getSession().then(({ data: { session } }) => hydrateFromSession(session))
+    const { data: { subscription } = {} } =
+      supabase.auth.onAuthStateChange((_event, session) => hydrateFromSession(session))
+
+    return () => {
+      active = false
+      subscription?.unsubscribe?.()
+    }
+  }, [])
+
   useEffect(() => {
     async function checkOnboarding() {
       if (!user || user.is_worker || user.role === 'worker' || !onboardingChecked) return
@@ -108,7 +151,12 @@ function App() {
     setUser(userData);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await supabase.auth.signOut();
+    } catch (_) {
+      // Ignore — worker/demo sessions have no Supabase session to clear.
+    }
     setUser(null);
   };
 
@@ -158,6 +206,9 @@ function App() {
           <Suspense fallback={<PageLoading />}>
             <Routes>
               <Route path="/" element={<Dashboard />} />
+              {/* When signed in, /login is just the dashboard (the login form
+                  renders at the root when signed out). Avoids a 404 on /login. */}
+              <Route path="/login" element={<Navigate to="/" replace />} />
               <Route path="/onboarding" element={<OnboardingWizard user={user} onComplete={() => setShowOnboarding(false)} />} />
               <Route path="/invitation/:token" element={<InvitationAccept />} />
               <Route path="/customers" element={<Customers />} />
